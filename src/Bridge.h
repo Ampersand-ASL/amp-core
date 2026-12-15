@@ -72,7 +72,6 @@ public:
         unsigned lineId, unsigned ttsLineId, 
         unsigned netTestLineId, const char* netTestBindAddr, 
         unsigned netDestLineId, unsigned statsLineId,
-        unsigned simpleTtsLineId,
         BridgeCall* callSpace, unsigned callSpaceLen,
         bool parrotConference = false);
 
@@ -140,7 +139,6 @@ private:
     unsigned _netTestLineId;
     unsigned _networkDestLineId;
     unsigned _statsLineId;
-    unsigned _simpleTtsLineId;
 
     std::string _nodeNumber;
     std::string _greetingText;

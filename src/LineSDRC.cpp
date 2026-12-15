@@ -166,7 +166,7 @@ void LineSDRC::tenSecTick() {
 }
 
 bool LineSDRC::run2() {   
-    // Pull from socket if possible
+    // Pull from USB serial port if possible
     bool r = _rxIfPossible();
     if (r) {
         // Check to see if we've got a full audio message. If so, package

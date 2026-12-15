@@ -512,16 +512,6 @@ void BridgeCall::_processDtmfCommand(const string& cmd) {
                 msg.setDest(_bridge->_networkDestLineId, Message::UNKNOWN_CALL_ID);
                 _bridge->_bus.consume(msg);
             }
-
-            // Enqueue a simple TTS prompt request
-            {
-                PayloadTTS payload = { 0 };
-                MessageWrapper msg(Message::Type::TTS_REQ, 0, 
-                    sizeof(payload), (const uint8_t*)&payload, 0, 0);
-                msg.setSource(_bridgeLineId, _bridgeCallId);
-                msg.setDest(_bridge->_simpleTtsLineId, Message::UNKNOWN_CALL_ID);
-                _bridge->_bus.consume(msg);
-            }
         }
     }
     // *71 drop all outbound calls
