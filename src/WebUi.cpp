@@ -29,7 +29,6 @@ extern "C" {
 
 // 3rd Party
 #include <nlohmann/json.hpp>
-#include "httplib.h"
 
 #include "kc1fsz-tools/Log.h"
 #include "kc1fsz-tools/CircularBuffer2Locked.h"
@@ -49,6 +48,14 @@ extern "C" {
 #include "ThreadUtil.h"
 #include "TraceLog.h"
 #include "SerialUtil.h"
+
+#ifdef _WIN32
+// Now needed because mingw is defining this as:
+// C:/msys64/ucrt64/include/_mingw.h:256:9: note: this is the location of the previous definition
+//  256 | #define _WIN32_WINNT 0x603
+#define _WIN32_WINNT 0x0a00
+#include "httplib.h"
+#endif
 
 #define CMEDIA_VENDOR_ID ("0d8c")
 // The largest number of log lines that will be returned in a single response
