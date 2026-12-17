@@ -113,6 +113,9 @@ private:
     // Origin timestamp counter for audio packets received off 
     // the network. 
     uint32_t _originMsCounter = 100;
+    // Sequence number used for messages sent/received to/frome the SDRC
+    uint16_t _sdrcTxCounter = 0;
+    uint16_t _sdrcRxCounter = 0;
 };
 
 }

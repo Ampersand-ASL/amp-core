@@ -146,9 +146,21 @@ void LineSDRC::consume(const Message& frame) {
         assert(frame.size() == BLOCK_SIZE_8K * 2);
         assert(frame.getFormat() == CODECType::IAX2_CODEC_SLIN_8K);
 
+        // Make an audio packet that can be sent to the SDRC
+        NetworkAudioFrame sdrcFrame;
+        // NOTE: The assumption here is that the SLIN data is already organized 
+        // in LE format.
+        assert(sdrcFrame.audioLen == frame.size());
+        memcpy(sdrcFrame.audio, frame.body(), frame.size());
+        // Increment the send sequence 
+        sdrcFrame.seq = _sdrcTxCounter++;
+
+        // Pack the audio frame into a format that is compatible with the network 
+        // connection to the SDRC.
         uint8_t packet[NETWORK_MESSAGE_SIZE];
-        DigitalAudioPortRxHandler::encodeMsg(frame.body(), frame.size(),
+        DigitalAudioPortRxHandler::encodeMsg((uint8_t*)&sdrcFrame, sizeof(NetworkAudioFrame),
             packet, NETWORK_MESSAGE_SIZE);
+        // Transmit on the USB serial port
         int rc1 = write(_fd, packet, NETWORK_MESSAGE_SIZE);
         if (rc1 != NETWORK_MESSAGE_SIZE) {
             _log.error("SDRC write failed %d", rc1);
@@ -174,13 +186,27 @@ bool LineSDRC::run2() {
         _rxBufHandler.processRxBuf(_rxBufWrPtr,
             // Callback fired when a full/valid message is received
             // from the network.
-            [this](const uint8_t* frame, unsigned frameLen) {
-                assert(frameLen == BLOCK_SIZE_8K * 2);
+            [this](const uint8_t* frameBuf, unsigned frameBufLen) {
+
+                // Unpack an audio packet
+                //assert(frameBufLen == BLOCK_SIZE_8K * 2);
+                NetworkAudioFrame frame;
+                assert(frameBufLen == sizeof(frame));
+                memcpy(&frame, frameBuf, frameBufLen);
+
+                // Check the sequence number. 
+                // NOTE: At this time this is just a sanity check - not enforced
+                if (frame.seq != _sdrcRxCounter) {
+                    _log.info("SDRC RX counter skipped %d != %d", frame.seq, _sdrcRxCounter);
+                    _sdrcRxCounter = frame.seq;
+                } else
+                    _sdrcRxCounter++;
+
                 // Make an audio message and send it to the listeners for 
                 // processing. This is convenient because the audio comes in 
                 // from the SDRC in 16-bit linear format LE already.
                 MessageWrapper msg(Message::Type::AUDIO, CODECType::IAX2_CODEC_SLIN_8K,
-                    frameLen, frame, _originMsCounter, _clock.time());
+                    sizeof(frame.audio), frame.audio, _originMsCounter, _clock.time());
                 msg.setSource(_lineId, _callId);
                 msg.setDest(_destLineId, Message::BROADCAST);
                 _bus.consume(msg);

@@ -55,6 +55,8 @@ extern "C" {
 //  256 | #define _WIN32_WINNT 0x603
 #define _WIN32_WINNT 0x0a00
 #include "httplib.h"
+#else
+#include "httplib.h"
 #endif
 
 #define CMEDIA_VENDOR_ID ("0d8c")

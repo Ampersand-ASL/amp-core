@@ -21,6 +21,8 @@ set(CMAKE_CXX_STANDARD 23)
 #add_compile_options(-fstack-protector-all -Wall -Wpedantic -g -fstack-usage -Wstack-usage=8192)
 add_compile_options(-fstack-protector-all -Wall -Wpedantic -g)
 
+# Standardized includes 
+
 # ----- USB (local) Parrot ----------------------------------------------------
 
 add_executable(main-local-parrot
@@ -715,3 +717,71 @@ add_executable(voter-test-2
 target_include_directories(voter-test-2 PRIVATE src)
 target_include_directories(voter-test-2 PRIVATE include)
 target_include_directories(voter-test-2 PRIVATE kc1fsz-tools-cpp/include)
+
+# ------ cobs-test-1 ---------------------------------------------------------
+
+add_executable(cobs-test-1 EXCLUDE_FROM_ALL
+  src/tests/cobs-test-1.cpp
+  kc1fsz-tools-cpp/src/NetUtils.cpp
+  kc1fsz-tools-cpp/src/Common.cpp
+  cobs-c/cobs.c
+) 
+
+target_include_directories(cobs-test-1 PRIVATE src)
+target_include_directories(cobs-test-1 PRIVATE kc1fsz-tools-cpp/include)
+target_include_directories(cobs-test-1 PRIVATE cobs-c)
+
+# NOTE: Compiler optimizations are turned on
+target_compile_options(cobs-test-1 PRIVATE -Wall -Wpedantic -g -O3 -mtune=native)
+
+
+# ------ sdrc-msg-test-1 ---------------------------------------------------
+
+add_executable(sdrc-msg-test-1 EXCLUDE_FROM_ALL
+  src/tests/sdrc-msg-test-1.cpp
+  kc1fsz-sdrc/sw/src/NetworkAudioFrame.cpp
+  kc1fsz-sdrc/sw/src/DigitalAudioPortRxHandler.cpp
+  kc1fsz-tools-cpp/src/Common.cpp
+  kc1fsz-tools-cpp/src/crc/crc.c
+  cobs-c/cobs.c
+) 
+
+target_include_directories(sdrc-msg-test-1 PRIVATE src)
+target_include_directories(sdrc-msg-test-1 PRIVATE kc1fsz-sdrc/sw/src)
+target_include_directories(sdrc-msg-test-1 PRIVATE kc1fsz-tools-cpp/include)
+target_include_directories(sdrc-msg-test-1 PRIVATE kc1fsz-tools-cpp/include/kc1fsz-tools/crc)
+target_include_directories(sdrc-msg-test-1 PRIVATE cobs-c)
+
+# ----- sdrc-test-1 ---------------------------------------------------------------
+
+add_executable(sdrc-test-1 EXCLUDE_FROM_ALL
+  src/tests/sdrc-test-1.cpp
+  kc1fsz-tools-cpp/src/Common.cpp
+  kc1fsz-tools-cpp/src/crc/crc.c
+  kc1fsz-sdrc/sw/src/NetworkAudioFrame.cpp
+  kc1fsz-sdrc/sw/src/DigitalAudioPortRxHandler.cpp
+  cobs-c/cobs.c
+)
+# NOTE: Compiler optimizations are turned on
+target_compile_options(sdrc-test-1 PRIVATE -Wall -Wpedantic -g -O3 -mtune=native)
+
+target_include_directories(sdrc-test-1 PRIVATE 
+  src
+  kc1fsz-tools-cpp/include
+  kc1fsz-tools-cpp/include/kc1fsz-tools/crc
+  itu-g711-codec/src
+  cmsis-dsp-mock/include
+  cobs-c
+  amp-core/include
+  amp-core/src
+  sound-map/include
+  ed25519/src
+  kc1fsz-sdrc/sw/src
+  kc1fsz-sdrc/sw/include
+  cpp-httplib
+  base64.c
+  json/include
+  argparse/include
+  g726-codec/src
+  )
+target_link_libraries(sdrc-test-1 -lasound -lcurl -lusb-1.0)
