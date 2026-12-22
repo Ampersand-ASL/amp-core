@@ -226,7 +226,12 @@ int LineIAX2::open(short addrFamily, int listenPort) {
         // Bind to all interfaces
         // Or, specify a particular IP address: servaddr.sin_addr.s_addr = inet_addr("127.0.0.1");
         // TODO: Allow this to bec controlled
-        ((sockaddr_in&)servaddr).sin_addr.s_addr = INADDR_ANY;
+        if (getenv("AMP_IAX_BIND_ADDR")) {
+            _log.info("Binding to specific IAX address %s", getenv("AMP_IAX_BIND_ADDR"));
+            ((sockaddr_in&)servaddr).sin_addr.s_addr = inet_addr(getenv("AMP_IAX_BIND_ADDR"));
+        }
+        else
+            ((sockaddr_in&)servaddr).sin_addr.s_addr = INADDR_ANY;
         ((sockaddr_in&)servaddr).sin_port = htons(_iaxListenPort);
     } else if (_addrFamily == AF_INET6) {
         // To bind to all available IPv6 interfaces
